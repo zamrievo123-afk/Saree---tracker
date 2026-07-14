@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Saree Tracker"/>
+<title>🥻 Saree Tracker</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f0ff;min-height:100vh;color:#1a1a1a;}
+  input,select,button{font-family:inherit;font-size:14px;}
+  input:focus,select:focus{outline:2px solid #7C3AED;}
+  .screen{display:none;} .screen.active{display:block;}
+  .header{background:linear-gradient(135deg,#7C3AED,#9333ea);color:#fff;padding:20px 16px 16px;position:sticky;top:0;z-index:100;}
+  .header h1{font-size:20px;font-weight:800;margin-bottom:2px;}
+  .header p{font-size:12px;opacity:0.8;}
+  .rate-bar{background:rgba(255,255,255,0.15);border-radius:10px;padding:8px 12px;display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;}
+  .rate-bar span{font-size:12px;}
+  .rate-bar strong{font-size:16px;font-weight:800;}
+  .rate-bar input{width:70px;padding:3px 6px;border-radius:6px;border:none;font-size:14px;font-weight:700;text-align:center;}
+  .btn-sm{padding:4px 10px;border-radius:6px;border:none;cursor:pointer;font-weight:700;font-size:12px;}
+  .btn-edit{background:rgba(255,255,255,0.25);color:#fff;}
+  .btn-save-rate{background:#fff;color:#7C3AED;}
+  .grand{margin-top:8px;font-size:13px;opacity:0.9;}
+  .btn{width:100%;padding:13px;border-radius:12px;border:none;font-weight:700;font-size:15px;cursor:pointer;transition:opacity 0.15s;}
+  .btn:active{opacity:0.8;}
+  .btn-primary{background:#7C3AED;color:#fff;}
+  .btn-green{background:linear-gradient(135deg,#065F46,#059669);color:#fff;}
+  .btn-outline{background:#fff;border:2px dashed #7C3AED;color:#7C3AED;}
+  .btn-cancel{background:#fff;border:1.5px solid #ddd;color:#888;}
+  .btn-danger{background:none;border:none;color:#ddd;cursor:pointer;font-size:13px;padding:4px;}
+  .card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(124,58,237,0.08);}
+  .inp{width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #e8d5f5;font-size:14px;margin-bottom:8px;background:#fff;}
+  .sel{width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #e8d5f5;font-size:14px;margin-bottom:8px;background:#fff;appearance:none;}
+  .row{display:flex;gap:8px;}
+  .row .inp,.row .sel{margin-bottom:0;}
+  .shop-item{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 2px 8px rgba(124,58,237,0.08);display:flex;align-items:center;gap:10px;}
+  .shop-info{flex:1;cursor:pointer;}
+  .shop-name{font-weight:800;font-size:16px;color:#1a1a1a;}
+  .shop-meta{font-size:12px;color:#888;margin-top:2px;}
+  .shop-total{font-size:12px;color:#065F46;font-weight:700;margin-top:2px;}
+  .section-header{background:linear-gradient(90deg,#faf5ff,#fff);padding:10px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #ede9fe;cursor:pointer;}
+  .section-title{flex:1;font-weight:700;color:#7C3AED;font-size:14px;}
+  .section-meta{font-size:11px;color:#aaa;}
+  .section-total{font-size:12px;color:#065F46;font-weight:700;}
+  .section-body{padding:12px;}
+  .saree-card{background:#fff;border-radius:12px;padding:11px;margin-bottom:8px;box-shadow:0 1px 6px rgba(124,58,237,0.08);display:flex;gap:10px;align-items:flex-start;border:1px solid #f0e8ff;}
+  .saree-img{width:58px;height:58px;object-fit:cover;border-radius:8px;border:1.5px solid #e8d5f5;flex-shrink:0;}
+  .saree-placeholder{width:58px;height:58px;border-radius:8px;background:linear-gradient(135deg,#ede9fe,#fdf4ff);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;}
+  .saree-info{flex:1;min-width:0;}
+  .saree-name{font-weight:700;font-size:13px;margin-bottom:2px;}
+  .saree-details{font-size:11px;color:#888;margin-bottom:2px;}
+  .saree-price{font-size:12px;color:#555;}
+  .saree-lkr{font-size:13px;color:#065F46;font-weight:700;}
+  .saree-save{font-size:11px;color:#e53e3e;}
+  .color-grid{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px;}
+  .color-chip{padding:4px 10px;border-radius:20px;border:1.5px solid #ddd;background:#fff;color:#666;font-size:12px;cursor:pointer;}
+  .color-chip.selected{border-color:#7C3AED;background:#ede9fe;color:#7C3AED;font-weight:700;}
+  .selected-colors{font-size:12px;color:#7C3AED;font-weight:600;margin-bottom:6px;}
+  .summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+  .summary-card{border-radius:14px;padding:14px;color:#fff;}
+  .summary-card .label{font-size:11px;opacity:0.8;margin-bottom:4px;}
+  .summary-card .value{font-size:18px;font-weight:800;}
+  .summary-card .sub{font-size:12px;opacity:0.8;}
+  .photo-btn{width:100%;height:68px;border:2px dashed #7C3AED;border-radius:10px;background:#faf5ff;color:#7C3AED;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px;}
+  .photo-preview{position:relative;margin-bottom:10px;}
+  .photo-preview img{width:100%;max-width:200px;border-radius:10px;border:2px solid #7C3AED;display:block;}
+  .photo-remove{position:absolute;top:4px;right:4px;background:#e53e3e;color:#fff;border:none;border-radius:50%;width:24px;height:24px;cursor:pointer;font-size:14px;}
+  .disc-row{display:flex;gap:6px;align-items:center;margin-bottom:8px;}
+  .disc-label{font-size:12px;color:#888;white-space:nowrap;}
+  .disc-row .inp{margin-bottom:0;flex:1;}
+  .disc-row .sel{margin-bottom:0;width:64px;padding:10px 4px;}
+  .price-preview{background:#ecfdf5;border-radius:8px;padding:8px 12px;margin-bottom:10px;}
+  .price-preview .lkr{font-size:13px;color:#065F46;font-weight:700;}
+  .price-preview .inr{font-size:11px;color:#888;}
+  .shop-disc-bar{background:#fef3c7;border-radius:8px;padding:6px 12px;font-size:12px;color:#D97706;font-weight:700;display:flex;justify-content:space-between;align-items:center;margin-top:8px;}
+  .total-box{background:rgba(255,255,255,0.12);border-radius:12px;padding:10px 14px;margin-top:10px;}
+  .total-box .label{font-size:11px;opacity:0.8;}
+  .total-box .amount{font-size:22px;font-weight:800;}
+  .total-box .sub{font-size:13px;opacity:0.8;}
+  .report-section{border-left:3px solid #7C3AED;padding-left:8px;margin:10px 0 6px;}
+  .report-section-title{font-weight:700;font-size:13px;color:#555;}
+  .report-item{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #f5f5f5;}
+  .report-item-img{width:42px;height:42px;object-fit:cover;border-radius:7px;border:1px solid #ede9fe;flex-shrink:0;}
+  .report-item-placeholder{width:42px;height:42px;border-radius:7px;background:#faf5ff;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+  .report-item-info{flex:1;min-width:0;}
+  .report-item-name{font-weight:600;font-size:13px;}
+  .report-item-details{font-size:11px;color:#888;}
+  .report-item-amounts{text-align:right;flex-shrink:0;}
+  .report-item-lkr{font-weight:700;font-size:13px;color:#065F46;}
+  .report-item-inr{font-size:11px;color:#aaa;}
+  .section-sub{text-align:right;padding:5px 0;font-size:12px;color:#555;}
+  .shop-total-row{display:flex;justify-content:space-between;align-items:flex-end;border-top:2px solid #7C3AED;padding-top:8px;margin-top:8px;}
+  .content{padding:14px;padding-bottom:80px;}
+  .shop-header{background:linear-gradient(135deg,#7C3AED,#9333ea);padding:16px;color:#fff;}
+  .back-btn{background:rgba(255,255,255,0.2);border:none;border-radius:8px;color:#fff;font-size:18px;cursor:pointer;padding:4px 12px;margin-bottom:10px;}
+  .report-header{background:linear-gradient(135deg,#7C3AED,#9333ea);padding:16px;color:#fff;display:flex;align-items:center;gap:10px;}
+  .print-btn{background:rgba(255,255,255,0.2);border:none;border-radius:8px;padding:8px 12px;color:#fff;cursor:pointer;font-size:13px;font-weight:700;}
+
+  /* ── SAVE BUTTON BAR ── */
+  .save-bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ede9fe;padding:10px 16px;display:flex;gap:10px;align-items:center;z-index:200;box-shadow:0 -2px 12px rgba(124,58,237,0.1);}
+  .save-bar-status{flex:1;font-size:12px;color:#888;}
+  .save-bar-status.saved{color:#065F46;font-weight:700;}
+  .save-bar-status.unsaved{color:#D97706;font-weight:700;}
+  .btn-save-now{background:#7C3AED;color:#fff;border:none;border-radius:10px;padding:10px 20px;font-weight:800;font-size:14px;cursor:pointer;}
+  .btn-backup{background:#f0e8ff;color:#7C3AED;border:none;border-radius:10px;padding:10px 14px;font-weight:700;font-size:13px;cursor:pointer;}
+
+  @media print{.no-print{display:none!important;}.save-bar{display:none!important;}.header,.shop-header,.report-header{-webkit-print-color-adjust:exact;print-color-adjust:exact;}}
+</style>
+</head>
+<body>
+
+<!-- ═══ SAVE BAR (always visible) ════════════════════════════════════════════ -->
+<div class="save-bar no-print">
+  <div class="save-bar-status saved" id="saveStatus">✓ All data saved</div>
+  <button class="btn-backup" onclick="backupData()" title="Download backup file">💾 Backup</button>
+  <button class="btn-save-now" onclick="manualSave()">💾 Save & Backup</button>
+</div>
+
+<!-- ═══ HOME SCREEN ═══════════════════════════════════════════════════════════ -->
+<div class="screen active" id="homeScreen">
+  <div class="header no-print">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div><h1>🥻 Saree Tracker</h1><p>India Shopping · INR → LKR</p></div>
+    </div>
+    <div class="rate-bar">
+      <span>1 INR =</span>
+      <strong id="rateDisplay">3.52</strong>
+      <span>LKR</span>
+      <button class="btn-sm btn-edit" onclick="startEditRate()">Edit</button>
+      <input type="number" id="rateInput" style="display:none" value="3.52"/>
+      <button class="btn-sm btn-save-rate" id="rateSaveBtn" style="display:none" onclick="saveRate()">Save</button>
+    </div>
+    <div class="grand" id="grandDisplay" style="display:none"></div>
+  </div>
+  <div class="content">
+    <div id="addShopForm" style="display:none" class="card">
+      <div style="font-weight:700;color:#7C3AED;margin-bottom:10px">New Shop</div>
+      <input class="inp" id="newShopName" placeholder="Shop name *"/>
+      <input class="inp" id="newShopLoc" placeholder="Location / city (optional)"/>
+      <div class="row" style="margin-top:4px">
+        <button class="btn btn-cancel" style="flex:1" onclick="hideAddShop()">Cancel</button>
+        <button class="btn btn-primary" style="flex:2" onclick="addShop()">Add Shop & Start</button>
+      </div>
+    </div>
+    <button class="btn btn-outline" id="addShopBtn" onclick="showAddShop()" style="margin-bottom:14px">+ Add New Shop</button>
+
+    <!-- Restore from backup -->
+    <div style="text-align:center;margin-bottom:10px">
+      <label style="font-size:12px;color:#9333ea;cursor:pointer;text-decoration:underline">
+        📂 Restore from backup file
+        <input type="file" accept=".json" id="restoreInput" style="display:none" onchange="restoreBackup(event)"/>
+      </label>
+    </div>
+
+    <div id="shopList"></div>
+    <button class="btn btn-green no-print" id="reportBtn" style="display:none;margin-top:6px" onclick="showReport()">📋 View Full Report</button>
+  </div>
+</div>
+
+<!-- ═══ SHOP SCREEN ═══════════════════════════════════════════════════════════ -->
+<div class="screen" id="shopScreen">
+  <div class="shop-header no-print">
+    <button class="back-btn" onclick="goHome()">← Back</button>
+    <div style="font-weight:800;font-size:17px" id="shopScreenName"></div>
+    <div style="font-size:12px;opacity:0.8" id="shopScreenLoc"></div>
+    <div class="total-box" id="shopTotalBox" style="display:none">
+      <div class="label">Shop Total</div>
+      <div class="amount" id="shopTotalLKR"></div>
+      <div class="sub" id="shopTotalINR"></div>
+      <div id="shopDiscBar"></div>
+    </div>
+  </div>
+  <div class="content">
+    <div id="sectionList"></div>
+    <div id="addSectionForm" style="display:none" class="card">
+      <div style="font-weight:700;color:#7C3AED;margin-bottom:10px">New Section</div>
+      <input class="inp" id="newSecName" placeholder="e.g. Silk, Cotton, Gifts, Kids..."/>
+      <div class="row">
+        <button class="btn btn-cancel" style="flex:1" onclick="hideAddSection()">Cancel</button>
+        <button class="btn btn-primary" style="flex:2" onclick="addSection()">Create Section</button>
+      </div>
+    </div>
+    <button class="btn btn-outline" id="addSectionBtn" onclick="showAddSection()">+ Add Section</button>
+  </div>
+</div>
+
+<!-- ═══ ADD SAREE SCREEN ══════════════════════════════════════════════════════ -->
+<div class="screen" id="sareeScreen">
+  <div class="shop-header no-print">
+    <button class="back-btn" onclick="goShop()">← Back</button>
+    <div style="font-weight:800;font-size:16px" id="sareeScreenTitle">Add Saree</div>
+  </div>
+  <div class="content">
+    <div id="photoArea">
+      <label for="photoInput" class="photo-btn" style="display:flex;cursor:pointer">
+        <span style="font-size:20px">📷</span> Take / Upload Photo
+      </label>
+    </div>
+    <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhoto(event)"/>
+    <input class="inp" id="sareeName" placeholder="Label / description (optional)"/>
+    <select class="sel" id="sareeFabric">
+      <option value="">Select fabric type...</option>
+      <option>Silk</option><option>Cotton</option><option>Georgette</option>
+      <option>Chiffon</option><option>Kanjivaram</option><option>Banarasi</option>
+      <option>Chanderi</option><option>Linen</option><option>Net</option>
+      <option>Patola</option><option>Other</option>
+    </select>
+    <div style="font-size:12px;color:#888;font-weight:600;margin-bottom:5px">🎨 Colors (tap to select)</div>
+    <div class="color-grid" id="colorGrid"></div>
+    <div class="selected-colors" id="selectedColorsDisplay" style="display:none"></div>
+    <div class="row" style="margin-bottom:8px">
+      <input class="inp" id="sareePrice" type="number" placeholder="Price per piece (₹) *" oninput="updatePreview()" style="flex:2"/>
+      <input class="inp" id="sareeQty" type="number" value="1" min="1" placeholder="Qty" oninput="updatePreview()" style="flex:1"/>
+    </div>
+    <div class="disc-row">
+      <span class="disc-label">🏷 Discount:</span>
+      <input class="inp" id="sareeDisc" type="number" placeholder="0" oninput="updatePreview()"/>
+      <select class="sel" id="sareeDiscType" onchange="updatePreview()">
+        <option value="%">%</option>
+        <option value="₹">₹</option>
+      </select>
+    </div>
+    <input class="inp" id="sareeNotes" placeholder="Notes (optional)"/>
+    <div id="pricePreview" style="display:none" class="price-preview">
+      <div class="lkr" id="previewLKR"></div>
+      <div class="inr" id="previewINR"></div>
+    </div>
+    <button class="btn btn-primary" onclick="saveSaree()">Add Saree</button>
+    <button class="btn btn-cancel" style="margin-top:8px" onclick="goShop()">Cancel</button>
+  </div>
+</div>
+
+<!-- ═══ REPORT SCREEN ════════════════════════════════════════════════════════ -->
+<div class="screen" id="reportScreen">
+  <div class="report-header no-print">
+    <button class="back-btn" onclick="goHome()" style="margin-bottom:0">←</button>
+    <div style="flex:1">
+      <div style="font-weight:800;font-size:18px">📋 Shopping Report</div>
+      <div style="font-size:12px;opacity:0.8" id="reportDate"></div>
+    </div>
+    <button class="print-btn" onclick="window.print()">🖨 Print</button>
+  </div>
+  <div class="content">
+    <div class="summary-grid" id="reportSummary"></div>
+    <div id="reportBody"></div>
+    <div style="text-align:center;font-size:12px;color:#ccc;padding:16px" id="reportFooter"></div>
+  </div>
+</div>
+
+<script>
+// ── State ─────────────────────────────────────────────────────────────────────
+let state = { shops:[], rate:3.52 };
+let activeShopId = null;
+let activeSectionId = null;
+let currentPhoto = null;
+let selectedColors = [];
+let hasUnsavedChanges = false;
+
+const COLORS = ["Red","Pink","Blue","Green","Yellow","Purple","Orange","Gold","Silver","White","Black","Maroon","Teal","Peach","Lavender","Navy","Cream","Magenta","Turquoise","Rust","Coral"];
+const STORAGE_KEY = 'sareeTrackerData_v2';
+const BACKUP_KEY = 'sareeTrackerBackup_v2';
+
+// ── Persistence ───────────────────────────────────────────────────────────────
+function saveState() {
+  try {
+    const json = JSON.stringify(state);
+    localStorage.setItem(STORAGE_KEY, json);
+    // Also save a backup copy with timestamp
+    localStorage.setItem(BACKUP_KEY, JSON.stringify({ data: state, savedAt: new Date().toISOString() }));
+    hasUnsavedChanges = false;
+    updateSaveStatus(true);
+  } catch(e) {
+    alert('⚠️ Save failed! Your device storage may be full. Please use the Backup button to download your data.');
+  }
+}
+
+function loadState() {
+  try {
+    const d = localStorage.getItem(STORAGE_KEY);
+    if (d) { state = JSON.parse(d); return true; }
+    // Try backup if main fails
+    const b = localStorage.getItem(BACKUP_KEY);
+    if (b) { const parsed = JSON.parse(b); state = parsed.data; return true; }
+  } catch(e) {}
+  return false;
+}
+
+function manualSave() {
+  saveState();
+  autoBackup();
+  const btn = document.querySelector('.btn-save-now');
+  btn.textContent = '✓ Saved & Backed up!';
+  btn.style.background = '#065F46';
+  setTimeout(() => { btn.textContent = '💾 Save & Backup'; btn.style.background = '#7C3AED'; }, 3000);
+}
+
+function autoBackup() {
+  try {
+    if (state.shops.length === 0) return;
+    const backup = { data: state, savedAt: new Date().toISOString(), version: 3 };
+    const blob = new Blob([JSON.stringify(backup)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'saree-backup.json';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    // Update status silently
+    const el = document.getElementById('saveStatus');
+    el.textContent = '✓ Saved & backed up · ' + new Date().toLocaleTimeString();
+    el.className = 'save-bar-status saved';
+  } catch(e) {
+    // Silent fail - don't bother user
+  }
+}
+
+function updateSaveStatus(saved) {
+  const el = document.getElementById('saveStatus');
+  if (saved) {
+    el.textContent = '✓ All data saved · ' + new Date().toLocaleTimeString();
+    el.className = 'save-bar-status saved';
+  } else {
+    el.textContent = '⚠️ Unsaved changes — tap Save Now';
+    el.className = 'save-bar-status unsaved';
+  }
+}
+
+function markUnsaved() {
+  hasUnsavedChanges = true;
+  updateSaveStatus(false);
+}
+
+// ── Backup / Restore ──────────────────────────────────────────────────────────
+function backupData() {
+  try {
+    // Strip photos to keep file small, or include them
+    const backup = { data: state, savedAt: new Date().toISOString(), version: 2 };
+    const blob = new Blob([JSON.stringify(backup)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'saree-tracker-backup-' + new Date().toISOString().slice(0,10) + '.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    alert('✅ Backup downloaded! Save this file somewhere safe (Google Drive, WhatsApp to yourself, etc.)');
+  } catch(e) {
+    alert('Could not download backup. Try taking a screenshot of the report instead.');
+  }
+}
+
+function restoreBackup(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      const restored = parsed.data || parsed;
+      if (!restored.shops) { alert('Invalid backup file.'); return; }
+      if (!confirm(`Restore backup from ${parsed.savedAt ? new Date(parsed.savedAt).toLocaleString() : 'unknown date'}? This will replace your current data.`)) return;
+      state = restored;
+      saveState();
+      renderHome();
+      alert('✅ Data restored! Note: photos are not included in backups but all shop, section, price and color info is restored.');
+    } catch(err) { alert('Could not read backup file.'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+// Auto-save every 30 seconds if there are unsaved changes
+setInterval(() => { if (hasUnsavedChanges) saveState(); }, 30000);
+
+// Save before page closes
+window.addEventListener('beforeunload', () => { if (hasUnsavedChanges) saveState(); });
+
+// ── Formatters ────────────────────────────────────────────────────────────────
+const fLKR = n => "₨ " + n.toLocaleString('en-LK',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fINR = n => "₹ " + n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+function applyDisc(sub, dv, dt) {
+  if (!dv || parseFloat(dv) <= 0) return sub;
+  return dt === '%' ? sub * (1 - parseFloat(dv)/100) : Math.max(0, sub - parseFloat(dv));
+}
+function getShopNet(shop) {
+  const sub = shop.sections.flatMap(s=>s.items).reduce((a,i)=>a+i.finalPrice,0);
+  const d = shop.sdv && parseFloat(shop.sdv)>0 ? (shop.sdt==='%' ? sub*(parseFloat(shop.sdv)/100) : parseFloat(shop.sdv)) : 0;
+  return Math.max(0, sub - d);
+}
+
+// ── Screen routing ────────────────────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ── Rate ──────────────────────────────────────────────────────────────────────
+function startEditRate() {
+  document.getElementById('rateDisplay').style.display='none';
+  document.getElementById('rateInput').style.display='inline-block';
+  document.getElementById('rateInput').value=state.rate;
+  document.getElementById('rateSaveBtn').style.display='inline-block';
+  document.querySelector('.btn-edit').style.display='none';
+}
+function saveRate() {
+  const r = parseFloat(document.getElementById('rateInput').value);
+  if (r > 0) { state.rate = r; saveState(); }
+  document.getElementById('rateDisplay').textContent = state.rate;
+  document.getElementById('rateDisplay').style.display='inline';
+  document.getElementById('rateInput').style.display='none';
+  document.getElementById('rateSaveBtn').style.display='none';
+  document.querySelector('.btn-edit').style.display='inline-block';
+  renderHome();
+}
+
+// ── Home ──────────────────────────────────────────────────────────────────────
+function renderHome() {
+  document.getElementById('rateDisplay').textContent = state.rate;
+  const grand = state.shops.reduce((a,sh)=>a+getShopNet(sh),0);
+  const grandEl = document.getElementById('grandDisplay');
+  if (grand > 0) {
+    grandEl.style.display='block';
+    grandEl.innerHTML = `Grand Total: <strong>${fLKR(grand*state.rate)}</strong> (${fINR(grand)})`;
+  } else grandEl.style.display='none';
+
+  const list = document.getElementById('shopList');
+  list.innerHTML = '';
+  if (state.shops.length === 0) {
+    list.innerHTML = `<div style="text-align:center;padding:40px 20px;color:#ccc">
+      <div style="font-size:52px;margin-bottom:12px">🥻</div>
+      <div style="font-weight:700;font-size:16px;color:#bbb;margin-bottom:6px">Ready for your trip!</div>
+      <div style="font-size:13px">Tap "+ Add New Shop" to get started</div>
+      <div style="font-size:12px;margin-top:10px;color:#c4b5fd;line-height:1.6">Your data saves automatically.<br>Use 💾 Backup to download a copy anytime.</div>
+    </div>`;
+  } else {
+    state.shops.forEach(shop => {
+      const net = getShopNet(shop);
+      const total = shop.sections.flatMap(s=>s.items).reduce((a,i)=>a+i.qty,0);
+      const div = document.createElement('div');
+      div.className = 'shop-item';
+      div.innerHTML = `
+        <div class="shop-info" onclick="openShop('${shop.id}')">
+          <div class="shop-name">🏪 ${shop.name}</div>
+          ${shop.location ? `<div class="shop-meta">📍 ${shop.location}</div>` : ''}
+          <div class="shop-meta">${shop.sections.length} section${shop.sections.length!==1?'s':''} · ${total} saree${total!==1?'s':''}</div>
+          ${net>0 ? `<div class="shop-total">${fLKR(net*state.rate)}</div>` : ''}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+          <button class="btn btn-primary" style="width:auto;padding:7px 14px;font-size:13px" onclick="openShop('${shop.id}')">Open →</button>
+          <button class="btn-danger" onclick="deleteShop('${shop.id}')">🗑 Delete</button>
+        </div>`;
+      list.appendChild(div);
+    });
+  }
+  document.getElementById('reportBtn').style.display = state.shops.length>0 ? 'block' : 'none';
+}
+
+function showAddShop() {
+  document.getElementById('addShopForm').style.display='block';
+  document.getElementById('addShopBtn').style.display='none';
+  document.getElementById('newShopName').focus();
+}
+function hideAddShop() {
+  document.getElementById('addShopForm').style.display='none';
+  document.getElementById('addShopBtn').style.display='block';
+  document.getElementById('newShopName').value='';
+  document.getElementById('newShopLoc').value='';
+}
+function addShop() {
+  const name = document.getElementById('newShopName').value.trim();
+  if (!name) return;
+  const shop = { id: Date.now().toString(), name, location: document.getElementById('newShopLoc').value.trim(), sections:[], sdv:'', sdt:'%', createdAt: new Date().toLocaleString() };
+  state.shops.push(shop);
+  saveState();
+  autoBackup();
+  hideAddShop();
+  renderHome();
+  openShop(shop.id);
+}
+function deleteShop(id) {
+  if (!confirm('Delete this shop and all its items?')) return;
+  state.shops = state.shops.filter(s=>s.id!==id);
+  saveState(); renderHome();
+}
+function goHome() { renderHome(); showScreen('homeScreen'); }
+
+// ── Shop Screen ───────────────────────────────────────────────────────────────
+function openShop(id) {
+  activeShopId = id;
+  renderShop();
+  showScreen('shopScreen');
+}
+function renderShop() {
+  const shop = state.shops.find(s=>s.id===activeShopId);
+  if (!shop) return;
+  document.getElementById('shopScreenName').textContent = '🏪 ' + shop.name;
+  document.getElementById('shopScreenLoc').textContent = shop.location ? '📍 ' + shop.location : '';
+
+  const subtotal = shop.sections.flatMap(s=>s.items).reduce((a,i)=>a+i.finalPrice,0);
+  const shopDisc = shop.sdv&&parseFloat(shop.sdv)>0 ? (shop.sdt==='%'?subtotal*(parseFloat(shop.sdv)/100):parseFloat(shop.sdv)) : 0;
+  const net = Math.max(0,subtotal-shopDisc);
+
+  const totalBox = document.getElementById('shopTotalBox');
+  if (net > 0) {
+    totalBox.style.display='block';
+    document.getElementById('shopTotalLKR').textContent = fLKR(net*state.rate);
+    document.getElementById('shopTotalINR').textContent = fINR(net);
+    const discBar = document.getElementById('shopDiscBar');
+    if (shopDisc > 0) {
+      discBar.innerHTML = `<div class="shop-disc-bar">🏷 Shop discount (${shop.sdt==='%'?shop.sdv+'%':fINR(parseFloat(shop.sdv))}): −${fINR(shopDisc)} <button class="btn-sm btn-edit" onclick="editShopDisc()">Edit</button></div>`;
+    } else {
+      discBar.innerHTML = `<button class="btn-sm btn-edit" style="margin-top:8px" onclick="editShopDisc()">+ Shop Discount</button>`;
+    }
+  } else {
+    totalBox.style.display='none';
+  }
+
+  const list = document.getElementById('sectionList');
+  list.innerHTML = '';
+  shop.sections.forEach(sec => {
+    const secTotal = sec.items.reduce((a,i)=>a+i.finalPrice,0);
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.style.padding='0';
+    div.style.overflow='hidden';
+    let itemsHTML = sec.items.map(item => `
+      <div class="saree-card">
+        ${item.photo ? `<img class="saree-img" src="${item.photo}"/>` : `<div class="saree-placeholder">🥻</div>`}
+        <div class="saree-info">
+          <div class="saree-name">${item.name}</div>
+          ${(item.fabric||item.colors.length>0)?`<div class="saree-details">${item.fabric?'🧵 '+item.fabric+' ':''} ${item.colors.length>0?'🎨 '+item.colors.join(', '):''}</div>`:''}
+          <div class="saree-price">${fINR(item.price)} × ${item.qty}${parseFloat(item.dv)>0?` <span style="color:#e53e3e">−${item.dt==='%'?item.dv+'%':fINR(parseFloat(item.dv))}</span>`:''} = ${fINR(item.finalPrice)}</div>
+          ${item.price*item.qty-item.finalPrice>0.1?`<div class="saree-save">Save ${fINR(item.price*item.qty-item.finalPrice)}</div>`:''}
+          <div class="saree-lkr">≈ ${fLKR(item.finalPrice*state.rate)}</div>
+          ${item.notes?`<div style="font-size:11px;color:#bbb">${item.notes}</div>`:''}
+        </div>
+        <button class="btn-danger" onclick="deleteSaree('${sec.id}','${item.id}')">🗑</button>
+      </div>`).join('');
+
+    div.innerHTML = `
+      <div class="section-header" onclick="toggleSection('sec_${sec.id}')">
+        <span style="color:#7C3AED;font-size:15px" id="arr_${sec.id}">▾</span>
+        <span class="section-title">📦 ${sec.name}</span>
+        <span class="section-meta">${sec.items.length} item${sec.items.length!==1?'s':''}</span>
+        ${secTotal>0?`<span class="section-total">${fLKR(secTotal*state.rate)}</span>`:''}
+        <button class="btn-danger" onclick="event.stopPropagation();deleteSection('${sec.id}')">🗑</button>
+      </div>
+      <div id="sec_${sec.id}" class="section-body">
+        ${itemsHTML}
+        <button class="btn btn-outline" style="font-size:13px;padding:10px" onclick="openAddSaree('${sec.id}')">+ Add Saree here</button>
+      </div>`;
+    list.appendChild(div);
+  });
+}
+function toggleSection(id) {
+  const el = document.getElementById(id);
+  const secId = id.replace('sec_','');
+  const arr = document.getElementById('arr_'+secId);
+  if (el.style.display==='none') { el.style.display='block'; arr.textContent='▾'; }
+  else { el.style.display='none'; arr.textContent='▸'; }
+}
+function editShopDisc() {
+  const shop = state.shops.find(s=>s.id===activeShopId);
+  const dv = prompt('Enter discount amount (e.g. 10):', shop.sdv||'0');
+  if (dv===null) return;
+  const dt = prompt('Type % for percentage or INR for fixed amount:', shop.sdt==='₹'?'INR':'%');
+  if (dt===null) return;
+  shop.sdv = dv; shop.sdt = (dt.toLowerCase()==='inr'||dt==='₹')?'₹':'%';
+  saveState(); renderShop();
+}
+function showAddSection() {
+  document.getElementById('addSectionForm').style.display='block';
+  document.getElementById('addSectionBtn').style.display='none';
+  document.getElementById('newSecName').focus();
+}
+function hideAddSection() {
+  document.getElementById('addSectionForm').style.display='none';
+  document.getElementById('addSectionBtn').style.display='block';
+  document.getElementById('newSecName').value='';
+}
+function addSection() {
+  const name = document.getElementById('newSecName').value.trim();
+  if (!name) return;
+  const shop = state.shops.find(s=>s.id===activeShopId);
+  shop.sections.push({ id: Date.now().toString(), name, items:[] });
+  saveState(); autoBackup(); hideAddSection(); renderShop();
+}
+function deleteSection(id) {
+  if (!confirm('Delete this section and all its sarees?')) return;
+  const shop = state.shops.find(s=>s.id===activeShopId);
+  shop.sections = shop.sections.filter(s=>s.id!==id);
+  saveState(); renderShop();
+}
+function deleteSaree(secId, itemId) {
+  const shop = state.shops.find(s=>s.id===activeShopId);
+  const sec = shop.sections.find(s=>s.id===secId);
+  sec.items = sec.items.filter(i=>i.id!==itemId);
+  saveState(); renderShop();
+}
+function goShop() { renderShop(); showScreen('shopScreen'); }
+
+// ── Add Saree Screen ──────────────────────────────────────────────────────────
+function openAddSaree(secId) {
+  activeSectionId = secId;
+  currentPhoto = null;
+  selectedColors = [];
+  document.getElementById('sareeScreenTitle').textContent = 'Add Saree';
+  document.getElementById('photoInput').value = '';
+  document.getElementById('photoArea').innerHTML = '<label for="photoInput" class="photo-btn" style="display:flex;cursor:pointer"><span style="font-size:20px">📷</span> Take / Upload Photo</label>';
+  document.getElementById('sareeName').value='';
+  document.getElementById('sareeFabric').value='';
+  document.getElementById('sareePrice').value='';
+  document.getElementById('sareeQty').value='1';
+  document.getElementById('sareeDisc').value='';
+  document.getElementById('sareeDiscType').value='%';
+  document.getElementById('sareeNotes').value='';
+  document.getElementById('pricePreview').style.display='none';
+  document.getElementById('selectedColorsDisplay').style.display='none';
+  renderColorGrid();
+  showScreen('sareeScreen');
+}
+function renderColorGrid() {
+  const grid = document.getElementById('colorGrid');
+  grid.innerHTML = COLORS.map(c=>`<button class="color-chip ${selectedColors.includes(c)?'selected':''}" onclick="toggleColor('${c}')">${c}</button>`).join('');
+}
+function toggleColor(c) {
+  if (selectedColors.includes(c)) selectedColors=selectedColors.filter(x=>x!==c);
+  else selectedColors.push(c);
+  renderColorGrid();
+  const disp = document.getElementById('selectedColorsDisplay');
+  if (selectedColors.length>0) { disp.style.display='block'; disp.textContent='Selected: '+selectedColors.join(', '); }
+  else disp.style.display='none';
+}
+function handlePhoto(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onloadend = function() {
+    currentPhoto = reader.result;
+    const area = document.getElementById('photoArea');
+    area.innerHTML = '';
+    const wrapper = document.createElement('div');
+    wrapper.style.cssText = 'position:relative;margin-bottom:10px';
+    const img = document.createElement('img');
+    img.src = currentPhoto;
+    img.style.cssText = 'width:100%;max-width:220px;border-radius:10px;border:2px solid #7C3AED;display:block';
+    const btn = document.createElement('button');
+    btn.textContent = '×';
+    btn.style.cssText = 'position:absolute;top:4px;left:4px;background:#e53e3e;color:#fff;border:none;border-radius:50%;width:28px;height:28px;font-size:16px;cursor:pointer';
+    btn.onclick = removePhoto;
+    wrapper.appendChild(img);
+    wrapper.appendChild(btn);
+    area.appendChild(wrapper);
+  };
+  reader.readAsDataURL(file);
+}
+function removePhoto() {
+  currentPhoto = null;
+  document.getElementById('photoInput').value = '';
+  const area = document.getElementById('photoArea');
+  area.innerHTML = '';
+  const label = document.createElement('label');
+  label.htmlFor = 'photoInput';
+  label.className = 'photo-btn';
+  label.style.cssText = 'display:flex;cursor:pointer';
+  label.innerHTML = '<span style="font-size:20px">📷</span> Take / Upload Photo';
+  area.appendChild(label);
+}
+function updatePreview() {
+  const price=parseFloat(document.getElementById('sareePrice').value)||0;
+  const qty=parseInt(document.getElementById('sareeQty').value)||1;
+  const dv=document.getElementById('sareeDisc').value;
+  const dt=document.getElementById('sareeDiscType').value;
+  if(price>0){
+    const sub=price*qty;
+    const final=applyDisc(sub,dv,dt);
+    const savings=sub-final;
+    document.getElementById('pricePreview').style.display='block';
+    document.getElementById('previewLKR').innerHTML=`≈ ${fLKR(final*state.rate)}${savings>0.1?` <span style="color:#e53e3e;font-size:11px">Save ${fINR(savings)}</span>`:''}`;
+    document.getElementById('previewINR').textContent=`${fINR(final)} total${qty>1?` (${qty} × ${fINR(price)})`:''} `;
+  } else {
+    document.getElementById('pricePreview').style.display='none';
+  }
+}
+function saveSaree() {
+  const price=parseFloat(document.getElementById('sareePrice').value);
+  if(!price||price<=0){alert('Please enter a price');return;}
+  const qty=parseInt(document.getElementById('sareeQty').value)||1;
+  const dv=document.getElementById('sareeDisc').value||'0';
+  const dt=document.getElementById('sareeDiscType').value;
+  const sub=price*qty;
+  const finalPrice=applyDisc(sub,dv,dt);
+  const item={
+    id:Date.now().toString(),
+    name:document.getElementById('sareeName').value.trim()||'Saree',
+    fabric:document.getElementById('sareeFabric').value,
+    colors:[...selectedColors],
+    price,qty,dv,dt,finalPrice,
+    photo:currentPhoto,
+    notes:document.getElementById('sareeNotes').value.trim(),
+    addedAt:new Date().toLocaleTimeString()
+  };
+  const shop=state.shops.find(s=>s.id===activeShopId);
+  const sec=shop.sections.find(s=>s.id===activeSectionId);
+  sec.items.push(item);
+  saveState();
+  autoBackup();
+  goShop();
+}
+
+// ── Report ────────────────────────────────────────────────────────────────────
+function showReport() {
+  const grand=state.shops.reduce((a,sh)=>a+getShopNet(sh),0);
+  const totalSarees=state.shops.reduce((a,sh)=>a+sh.sections.flatMap(s=>s.items).reduce((b,i)=>b+i.qty,0),0);
+  const totalSaved=state.shops.reduce((a,sh)=>a+sh.sections.flatMap(s=>s.items).reduce((b,i)=>b+(i.price*i.qty-i.finalPrice),0),0);
+
+  document.getElementById('reportDate').textContent=`${new Date().toLocaleDateString()} · 1 INR = ${state.rate} LKR`;
+  document.getElementById('reportSummary').innerHTML=`
+    <div class="summary-card" style="background:linear-gradient(135deg,#7C3AED,#9333ea)"><div class="label">Total Spent</div><div class="value">${fLKR(grand*state.rate)}</div><div class="sub">${fINR(grand)}</div></div>
+    <div class="summary-card" style="background:linear-gradient(135deg,#065F46,#059669)"><div class="label">Total Saved</div><div class="value">${fINR(totalSaved)}</div><div class="sub">from discounts</div></div>
+    <div class="summary-card" style="background:linear-gradient(135deg,#92400E,#D97706)"><div class="label">Sarees Bought</div><div class="value">${totalSarees}</div><div class="sub">pieces total</div></div>
+    <div class="summary-card" style="background:linear-gradient(135deg,#1E3A5F,#2563EB)"><div class="label">Shops Visited</div><div class="value">${state.shops.length}</div><div class="sub">locations</div></div>`;
+
+  let body='';
+  state.shops.forEach(shop=>{
+    const sub=shop.sections.flatMap(s=>s.items).reduce((a,i)=>a+i.finalPrice,0);
+    const sd=shop.sdv&&parseFloat(shop.sdv)>0?(shop.sdt==='%'?sub*(parseFloat(shop.sdv)/100):parseFloat(shop.sdv)):0;
+    const net=Math.max(0,sub-sd);
+    body+=`<div class="card"><div style="font-weight:800;font-size:16px;color:#7C3AED">🏪 ${shop.name}</div>
+      ${shop.location?`<div style="font-size:12px;color:#888;margin-bottom:6px">📍 ${shop.location}</div>`:''}`;
+    shop.sections.forEach(sec=>{
+      if(sec.items.length===0)return;
+      const secTotal=sec.items.reduce((a,i)=>a+i.finalPrice,0);
+      body+=`<div class="report-section"><div class="report-section-title">📦 ${sec.name} <span style="font-weight:400;color:#aaa">(${sec.items.length} item${sec.items.length!==1?'s':''})</span></div></div>`;
+      sec.items.forEach(item=>{
+        const sv=item.price*item.qty-item.finalPrice;
+        body+=`<div class="report-item">
+          ${item.photo?`<img class="report-item-img" src="${item.photo}"/>`:`<div class="report-item-placeholder">🥻</div>`}
+          <div class="report-item-info">
+            <div class="report-item-name">${item.name}</div>
+            <div class="report-item-details">${item.fabric?'🧵 '+item.fabric+' ':''}${item.colors.length>0?'🎨 '+item.colors.join(', '):''}</div>
+            <div style="font-size:11px;color:#666">${fINR(item.price)} × ${item.qty}${parseFloat(item.dv)>0?` <span style="color:#e53e3e">−${item.dt==='%'?item.dv+'%':fINR(parseFloat(item.dv))}</span>`:''}${sv>0.1?` <span style="color:#e53e3e">(save ${fINR(sv)})</span>`:''}</div>
+            ${item.notes?`<div style="font-size:11px;color:#bbb">${item.notes}</div>`:''}
+          </div>
+          <div class="report-item-amounts">
+            <div class="report-item-lkr">${fLKR(item.finalPrice*state.rate)}</div>
+            <div class="report-item-inr">${fINR(item.finalPrice)}</div>
+          </div>
+        </div>`;
+      });
+      body+=`<div class="section-sub">Section: <strong>${fINR(secTotal)}</strong> ≈ <strong style="color:#065F46">${fLKR(secTotal*state.rate)}</strong></div>`;
+    });
+    body+=`<div class="shop-total-row">
+      ${sd>0?`<div style="font-size:12px;color:#e53e3e">Shop discount: −${fINR(sd)}</div>`:'<div></div>'}
+      <div style="text-align:right"><div style="font-weight:800;font-size:16px;color:#7C3AED">${fLKR(net*state.rate)}</div><div style="font-size:12px;color:#888">${fINR(net)}</div></div>
+    </div></div>`;
+  });
+  document.getElementById('reportBody').innerHTML=body;
+  document.getElementById('reportFooter').textContent=`Generated ${new Date().toLocaleString()} · 1 INR = ${state.rate} LKR`;
+  showScreen('reportScreen');
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+loadState();
+renderHome();
+updateSaveStatus(true);
+</script>
+</body>
+</html>
